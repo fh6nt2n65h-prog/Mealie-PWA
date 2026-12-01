@@ -1,5 +1,5 @@
 import dayjs from 'dayjs'
-import type { Recipe, RecipeSummary, ShoppingListItem, RecipeIngredient } from '@/types/mealie'
+import type { Recipe, RecipeSummary, ShoppingListItem, RecipeIngredient, IngredientFood, IngredientUnit } from '@/types/mealie'
 
 export function normalizeBaseUrl(baseUrl: string) {
   return baseUrl.trim().replace(/\/+$/, '')
@@ -176,16 +176,64 @@ export function getShoppingItemText(item: ShoppingListItem) {
   return item.display || item.food?.name || item.note || 'Untitled item'
 }
 
-function getShoppingItemExportText(item: ShoppingListItem) {
-  const label = item.food?.name || item.display || 'Untitled item'
+// Mealie's `display` string already contains the quantity and unit ("2 leftover
+// chicken thighs"). Screens therefore must never prefix quantity/unit again when
+// falling back to it, which is what printed "2 2 leftover chicken thighs".
+const FRACTION_GLYPHS: Array<[number, string]> = [
+  [0.25, '\u00bc'],
+  [0.5, '\u00bd'],
+  [0.75, '\u00be'],
+  [0.33, '\u2153'],
+  [0.67, '\u2154']
+]
 
-  return [
-    item.quantity != null ? item.quantity : null,
-    item.unit?.abbreviation || item.unit?.name || null,
-    label
-  ]
-    .filter((v) => v !== null && v !== undefined && v !== '')
-    .join(' ')
+export function formatQuantityValue(value: number) {
+  if (!Number.isFinite(value)) {
+    return ''
+  }
+
+  const whole = Math.floor(value + 1e-9)
+  const fraction = Math.round((value - whole) * 100) / 100
+  const glyph = FRACTION_GLYPHS.find(([amount]) => Math.abs(amount - fraction) < 0.005)?.[1]
+
+  if (glyph) {
+    return whole > 0 ? `${whole}${glyph}` : glyph
+  }
+
+  return Number.isInteger(value) ? `${value}` : `${Math.round(value * 100) / 100}`
+}
+
+type IngredientLineSource = {
+  quantity?: number | null
+  unit?: IngredientUnit | null
+  food?: IngredientFood | null
+  note?: string | null
+  display?: string | null
+  originalText?: string | null
+}
+
+// Single source of truth for how an ingredient reads on screen.
+export function formatIngredientLine(source: IngredientLineSource, scale = 1) {
+  const note = (source.note ?? '').trim()
+  const foodName = (source.food?.name ?? '').trim()
+  const scaled = source.quantity == null ? null : Math.round(source.quantity * scale * 100) / 100
+  const quantityText = scaled !== null && scaled > 0 ? formatQuantityValue(scaled) : ''
+  const unitText = source.unit ? (source.unit.abbreviation?.trim() || source.unit.name?.trim() || '') : ''
+
+  if (foodName || note) {
+    const name = foodName || note
+    return {
+      label: [quantityText, unitText, name].filter(Boolean).join(' '),
+      detail: foodName && note ? note : ''
+    }
+  }
+
+  const fallback = (source.display ?? '').trim() || (source.originalText ?? '').trim()
+  return { label: fallback || 'Ingredient', detail: '' }
+}
+
+function getShoppingItemExportText(item: ShoppingListItem) {
+  return formatIngredientLine(item).label
 }
 
 export function buildRemindersShortcutUrl(items: ShoppingListItem[]) {
@@ -247,25 +295,7 @@ function addIngredientKeywords(target: Set<string>, value?: string | null) {
 }
 
 export function getIngredientDisplayText(ingredient: RecipeIngredient): string {
-  const parts: string[] = []
-
-  if (ingredient.quantity !== null && ingredient.quantity !== undefined) {
-    parts.push(ingredient.quantity.toString())
-  }
-
-  if (ingredient.unit?.abbreviation) {
-    parts.push(ingredient.unit.abbreviation)
-  } else if (ingredient.unit?.name) {
-    parts.push(ingredient.unit.name)
-  }
-
-  const label = ingredient.food?.name || ingredient.display || ingredient.note || ingredient.title || ingredient.originalText
-
-  if (label) {
-    parts.push(label)
-  }
-
-  return parts.join(' ').trim()
+  return formatIngredientLine(ingredient).label
 }
 
 export function extractIngredientKeywords(ingredient: RecipeIngredient): string[] {

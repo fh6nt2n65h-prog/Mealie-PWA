@@ -16,7 +16,7 @@ import { getRecipeCache, invalidateRecipesLoadedThisSession, removeRecipeCacheEn
 import { MealieApi } from '@/lib/mealie-api'
 import { matchesFoodName, matchesUnitName, normalizeIngredientTerm } from '@/lib/ingredient-terms'
 import { loadFavorites, saveFavorites, loadAddedRecipes, markRecipeAdded } from '@/lib/storage'
-import { extractIngredientKeywords, formatDuration, formatRelativeCookedDate, getRecipeImageUrl, persistRecipeImageVersion } from '@/lib/utils'
+import { extractIngredientKeywords, formatDuration, formatIngredientLine, formatRelativeCookedDate, getRecipeImageUrl, persistRecipeImageVersion } from '@/lib/utils'
 
 // ---------- recipe edit types ----------
 
@@ -69,16 +69,6 @@ function recipeToEditDraft(r: Recipe): RecipeEditDraft {
 }
 
 const inputCls = 'w-full rounded-[1.1rem] border border-taupe bg-cream px-4 py-2.5 text-sm text-ink outline-none placeholder:text-oliveGray/60'
-
-function scaleQuantity(quantity: number | null | undefined, scale: number) {
-  if (quantity === null || quantity === undefined) {
-    return null
-  }
-
-  return Math.round(quantity * scale * 100) / 100
-}
-
-
 
 export function RecipeDetailPage() {
   const { slug } = useParams()
@@ -872,19 +862,15 @@ export function RecipeDetailPage() {
           <ul className="mt-4 space-y-3">
             {recipe.recipeIngredient.map((ingredient, index) => {
               const baseServings = recipe.recipeServings || 1
-              const scaledValue = scaleQuantity(ingredient.quantity, servings / baseServings)
+              const line = formatIngredientLine(ingredient, servings / baseServings)
 
               return (
                 <li
-                  key={`${ingredient.food?.name || ingredient.display || 'ingredient'}-${index}`}
+                  key={`${ingredient.referenceId || ingredient.food?.name || ingredient.display || 'ingredient'}-${index}`}
                   className="rounded-[1.2rem] bg-parchment px-4 py-2 shadow-paper"
                 >
-                  <p className="text-sm font-semibold leading-snug text-ink">
-                    {scaledValue !== null ? `${scaledValue} ` : ''}
-                    {ingredient.unit?.abbreviation || ingredient.unit?.name ? `${ingredient.unit?.abbreviation || ingredient.unit?.name} ` : ''}
-                    {ingredient.food?.name || ingredient.display || ingredient.originalText || 'Ingredient'}
-                  </p>
-                  {ingredient.note && <p className="mt-0 line-clamp-1 text-xs leading-4 text-oliveGray">{ingredient.note}</p>}
+                  <p className="text-sm font-semibold leading-snug text-ink">{line.label}</p>
+                  {line.detail && <p className="mt-0 line-clamp-1 text-xs leading-4 text-oliveGray">{line.detail}</p>}
                 </li>
               )
             })}

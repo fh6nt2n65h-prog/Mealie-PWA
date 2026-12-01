@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { motion, useAnimationControls, useMotionValue, useTransform, animate } from 'framer-motion'
 import { Trash2 } from 'lucide-react'
 import type { ShoppingListItem } from '@/types/mealie'
+import { formatIngredientLine } from '@/lib/utils'
 
 
 type ShoppingItemRowProps = {
@@ -78,15 +79,7 @@ export function ShoppingItemRow({ item, onDelete }: ShoppingItemRowProps) {
         onDragEnd={() => void handleDragEnd()}
         className="relative grid w-full grid-cols-[1fr] items-start rounded-[1.35rem] border border-taupe/65 bg-parchment px-4 py-4 text-left shadow-paper"
       >
-        <span className="block text-base leading-6 text-ink">
-          {[
-            item.quantity != null ? item.quantity : null,
-            item.unit?.abbreviation || item.unit?.name || null,
-            item.food?.name || item.display || item.note || 'Untitled item'
-          ]
-            .filter((v) => v !== null && v !== undefined && v !== '')
-            .join(' ')}
-        </span>
+        <span className="block text-base leading-6 text-ink">{formatIngredientLine(item).label}</span>
       </motion.div>
     </div>
   )
