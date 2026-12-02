@@ -5,15 +5,40 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
     <meta name="theme-color" content="#F7F3EC" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
-    <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+    <!-- A CSS strip cannot stop the system material reaching the app's header.
+         Request Apple's opaque status bar instead. Like `default`, `black` is
+         documented to place the page below the status bar; do not switch to
+         `black-translucent` to keep the paper colour, because that puts the
+         page back under a translucent bar and the blur returns.
+         iOS can retain the old style on an existing Home Screen icon. -->
+    <meta name="apple-mobile-web-app-status-bar-style" content="black" />
     <meta name="apple-mobile-web-app-title" content="Mealie" />
     <meta name="mobile-web-app-capable" content="yes" />
     <link rel="icon" type="image/png" sizes="32x32" href="/icons/favicon-32.png" />
     <link rel="icon" type="image/png" sizes="192x192" href="/icons/icon-192.png" />
     <link rel="apple-touch-icon" sizes="180x180" href="/icons/icon-180.png" />
     <title>Private Culinary Journal</title>
+    <style>
+      /* First paint is the journal's own paper, never a white sheet. Colour
+         only: the stylesheet paints the full gradient on the canvas later. */
+      html{background-color:#f7f3ec}html.sweet-mode{background-color:#d6eeff}
+      /* A fixed, opaque colour lets WebKit sample the top edge of an installed
+         app rather than blurring the interface underneath. Keep the box in the
+         initial document, outside React. WebKit ignores boxes 10px high or
+         less; clipping to empty text keeps it from painting a band of its own.
+         Adapted from HKUDS/nanobot#5942 for the cold-launch header blur.
+         The colour is the header's own top edge: parchment under white wash. */
+      .ios-top-edge{display:none}
+      @supports (-webkit-touch-callout:none) and (background-clip:text){
+        @media(display-mode:standalone){
+          .ios-top-edge{display:block;position:fixed;inset:0 0 auto;height:11px;z-index:100;pointer-events:none;background-color:#fbf8f2;-webkit-background-clip:text;background-clip:text}
+          html.sweet-mode .ios-top-edge{background-color:#edf7ff}
+        }
+      }
+    </style>
   </head>
   <body>
+    <div class="ios-top-edge" aria-hidden="true"></div>
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>
