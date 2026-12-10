@@ -38,7 +38,7 @@ type RecipeEditDraft = {
   name: string
   description: string
   prepTime: string
-  cookTime: string
+  performTime: string
   totalTime: string
   recipeServings: string
   ingredients: IngredientDraft[]
@@ -50,7 +50,7 @@ function recipeToEditDraft(r: Recipe): RecipeEditDraft {
     name: r.name || '',
     description: r.description || '',
     prepTime: r.prepTime || '',
-    cookTime: r.cookTime || '',
+    performTime: r.performTime || '',
     totalTime: r.totalTime || '',
     recipeServings: String(r.recipeServings || 1),
     ingredients: r.recipeIngredient.map((i) => ({
@@ -90,7 +90,7 @@ export function RecipeDetailPage() {
   // edit sheet
   const [editOpen, setEditOpen] = useState(false)
   const [editDraft, setEditDraft] = useState<RecipeEditDraft>({
-    name: '', description: '', prepTime: '', cookTime: '', totalTime: '', recipeServings: '1', ingredients: [], instructions: [],
+    name: '', description: '', prepTime: '', performTime: '', totalTime: '', recipeServings: '1', ingredients: [], instructions: [],
   })
   const [editSaving, setEditSaving] = useState(false)
   const [editError, setEditError] = useState('')
@@ -104,7 +104,7 @@ export function RecipeDetailPage() {
   const titleInputRef = useRef<HTMLInputElement>(null)
   const descriptionInputRef = useRef<HTMLTextAreaElement>(null)
   const prepTimeInputRef = useRef<HTMLInputElement>(null)
-  const cookTimeInputRef = useRef<HTMLInputElement>(null)
+  const performTimeInputRef = useRef<HTMLInputElement>(null)
   const totalTimeInputRef = useRef<HTMLInputElement>(null)
   const servingsInputRef = useRef<HTMLInputElement>(null)
 
@@ -609,7 +609,7 @@ export function RecipeDetailPage() {
       const name = titleInputRef.current?.value ?? editDraft.name
       const description = descriptionInputRef.current?.value ?? editDraft.description
       const prepTime = prepTimeInputRef.current?.value ?? editDraft.prepTime
-      const cookTime = cookTimeInputRef.current?.value ?? editDraft.cookTime
+      const performTime = performTimeInputRef.current?.value ?? editDraft.performTime
       const totalTime = totalTimeInputRef.current?.value ?? editDraft.totalTime
       const recipeServings = servingsInputRef.current?.value ?? editDraft.recipeServings
       const payload = {
@@ -617,7 +617,7 @@ export function RecipeDetailPage() {
         name,
         description: description || null,
         prepTime: prepTime || null,
-        cookTime: cookTime || null,
+        performTime: performTime || null,
         totalTime: totalTime || null,
         recipeServings: parseInt(recipeServings, 10) || 1,
         recipeIngredient: resolvedIngredients,
@@ -977,7 +977,7 @@ export function RecipeDetailPage() {
               </label>
               <label className="block space-y-1.5">
                 <span className="text-sm font-semibold text-ink">Cook</span>
-                <input key={`cook-${editFormSeed}`} ref={cookTimeInputRef} defaultValue={editDraft.cookTime} className={inputCls} placeholder="PT30M" />
+                <input key={`cook-${editFormSeed}`} ref={performTimeInputRef} defaultValue={editDraft.performTime} className={inputCls} placeholder="PT30M" />
               </label>
               <label className="block space-y-1.5">
                 <span className="text-sm font-semibold text-ink">Total</span>

@@ -83,7 +83,7 @@ export type RecipeSummary = {
   description?: string | null
   totalTime?: string | null
   prepTime?: string | null
-  cookTime?: string | null
+  performTime?: string | null
   recipeServings?: number
   recipeYield?: string | null
   recipeCategory?: RecipeCategory[] | null
